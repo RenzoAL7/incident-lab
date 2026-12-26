@@ -15,15 +15,18 @@ En las PR, `ci.yml` revisa el código, los manifiestos y los casos. `monitor.yml
 
 En este orden:
 
-1. **Secreto.** Agrega `CORTEX_REPO_TOKEN` a este repositorio, como en `peru-spend-tracker`.
-2. **DNS.** En Cloudflare, crea un registro `A` llamado `incident-lab` hacia la IP del balanceador, con el
-   proxy activado.
-3. **Argo CD.** En K3s-Cortex, copia `deploy/argocd/incident-lab-application.yaml` a `clusters/rnz-prod/` y
-   agrégalo a su `kustomization.yaml`. Hasta el paso 4 la aplicación aparece con error, porque su carpeta
-   todavía no existe.
-4. **Push a `main`** de este repositorio.
-5. **Imagen pública.** Si GHCR creó el paquete como privado, cámbialo a público: el clúster descarga sin
+1. **Argo CD.** Fusiona en K3s-Cortex el PR que registra la aplicación
+   ([K3s-Cortex#86](https://github.com/RenzoAL7/K3s-Cortex/pull/86), con el archivo de `deploy/argocd/`). Hasta el
+   paso 3 aparece con error, porque su carpeta todavía no existe.
+2. **Secreto.** Agrega `CORTEX_REPO_TOKEN` a este repositorio, como en `peru-spend-tracker`.
+3. **Push a `main`** de este repositorio: publica la imagen y la promueve en K3s-Cortex.
+4. **Imagen pública.** Si GHCR creó el paquete como privado, cámbialo a público: el clúster descarga sin
    credenciales.
+5. **DNS.** Cuando `incident-lab-prod` esté en `Synced` / `Healthy`, crea en Cloudflare un registro `A` llamado
+   `incident-lab` hacia la IP del balanceador, con el proxy activado. Si se crea antes, el subdominio abre
+   TerraDock, que atiende los hosts sin regla propia.
+
+Hasta el paso 5, `monitor.yml` no encuentra el sitio y abre un issue; lo cierra solo cuando responde.
 
 ## Decisiones
 
