@@ -1,0 +1,12 @@
+#!/sbin/openrc-run
+description="Tienda en línea"
+command="/usr/bin/python3"
+command_args="/srv/tienda/app.py"
+command_background=true
+pidfile="/run/tienda.pid"
+output_log="/var/log/tienda.log"
+error_log="/var/log/tienda.log"
+
+start_pre() {
+	set -a; . /etc/tienda.env; set +a
+}

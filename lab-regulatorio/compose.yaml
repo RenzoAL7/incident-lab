@@ -1,0 +1,49 @@
+name: lab-regulatorio
+
+services:
+  # Hace de Redshift (y guarda también los metadatos de Airflow, en otra base).
+  postgres:
+    image: postgres:17.6-alpine
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+      POSTGRES_DB: datamart
+    volumes:
+      - ./postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pg:/var/lib/postgresql/data
+    ports: ["127.0.0.1:55432:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "lab", "-d", "airflow"]
+      interval: 2s
+      retries: 30
+
+  # Airflow y Spark juntos: en AWS serían MWAA y Glue por separado.
+  airflow:
+    build: .
+    image: lab-regulatorio:local
+    command: standalone
+    depends_on:
+      postgres: { condition: service_healthy }
+    environment:
+      PYTHONPATH: /lab
+      PYTHONDONTWRITEBYTECODE: "1"
+      LAB_DSN: postgresql://lab:lab@postgres:5432/datamart
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://lab:lab@postgres:5432/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__PARALLELISM: "8"
+      AIRFLOW__CORE__DAGS_FOLDER: /lab
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"   # sin login: solo escucha en localhost
+      AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "10"
+      AIRFLOW__DAG_PROCESSOR__MIN_FILE_PROCESS_INTERVAL: "5"
+    volumes:
+      - .:/lab
+    ports: ["127.0.0.1:8080:8080"]
+    mem_limit: 6g
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 3s
+      retries: 60
+
+volumes:
+  pg:

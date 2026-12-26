@@ -1,0 +1,22 @@
+{
+  "role": "Data Engineer",
+  "title": "Las ventas del 2 de marzo salen al doble",
+  "level": "Intermedio",
+  "minutes": 15,
+  "clock": "2026-03-04 09:05:00",
+  "alert": {
+    "from": "Equipo de Finanzas",
+    "text": "El reporte del 2 de marzo muestra el doble de ventas que la caja. Los demás días cuadran. Anoche la carga falló por un corte de red y el programador la reintentó."
+  },
+  "goal": "El 2 de marzo debe cuadrar con su archivo, sin tocar los otros días, y repetir la carga no debe volver a duplicar.",
+  "metric": { "label": "Ventas del 2 de marzo frente a la caja", "every": 4 },
+  "hints": [
+    "Mira los datos con psql ventas. Por ejemplo: SELECT fecha, count(*), sum(monto) FROM ventas GROUP BY 1 ORDER BY 1; y compara con /srv/etl/entrada.",
+    "El registro /var/log/etl.log muestra que la carga del 2 de marzo corrió dos veces. Lee /srv/etl/cargar.py: ¿qué pasa si se ejecuta de nuevo?",
+    "La carga debe borrar la fecha antes de insertarla, dentro de la misma transacción: DELETE FROM ventas WHERE fecha = %s. Luego ejecútala otra vez: python3 /srv/etl/cargar.py 2026-03-02"
+  ],
+  "explanation": {
+    "cause": "La carga solo insertaba. El primer intento sí guardó los datos, pero la respuesta se perdió en el corte de red; el reintento volvió a insertarlos. Reintentar es normal, así que la carga debía soportarlo.",
+    "prevention": "Hacer que cada carga sea idempotente: reemplazar el día completo en una sola transacción. Y comparar el total cargado con el del archivo antes de publicar el reporte."
+  }
+}

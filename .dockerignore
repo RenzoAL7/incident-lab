@@ -1,0 +1,7 @@
+.git
+.github
+node_modules
+site/vendor
+site/cases
+lab-regulatorio
+docs

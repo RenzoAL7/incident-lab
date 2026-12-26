@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Laboratorio temporal: ./lab up  →  practicar  →  ./lab down
+set -euo pipefail
+cd "$(dirname "$0")"
+
+[ -t 0 ] && TTY=() || TTY=(-T)
+en_airflow() { docker compose exec ${TTY[@]+"${TTY[@]}"} -w /lab airflow "$@"; }
+
+case "${1:-ayuda}" in
+  up)
+    mkdir -p datos
+    docker compose up -d --build --wait
+    en_airflow airflow pools set spark 3 "Jobs de Spark a la vez" >/dev/null 2>&1
+    echo "Listo. Airflow: http://localhost:8080 (sin contraseña)"
+    ;;
+  verificar | datos | correr)
+    en_airflow python -m simulador "$@"
+    ;;
+  sql) # ./lab sql [practica|solucion] [espacio] [-c "SELECT ..."]
+    shift
+    variante=practica espacio=lab
+    if [[ "${1:-}" =~ ^(practica|solucion)$ ]]; then variante=$1; shift; fi
+    if [[ -n "${1:-}" && "$1" != -* ]]; then espacio=$1; shift; fi
+    docker compose exec ${TTY[@]+"${TTY[@]}"} -e PGOPTIONS="--search_path=${variante}_${espacio}" \
+      postgres psql -U lab -d datamart "$@"
+    ;;
+  logs)
+    docker compose logs -f --tail 50 airflow
+    ;;
+  down) # borra contenedores, base de datos y datos generados; tu código queda
+    docker compose down --volumes --remove-orphans
+    rm -rf ./datos/practica ./datos/solucion
+    if [ "${2:-}" = "--imagen" ]; then docker image rm lab-regulatorio:local; fi
+    ;;
+  *)
+    cat <<'AYUDA'
+./lab up                                    levanta todo
+./lab verificar [practica|solucion] [escenario]
+                                            simula los escenarios y comprueba el resultado
+./lab datos FECHA [--dias N] [--filas N]    genera archivos para explorar por tu cuenta
+./lab correr practica|solucion FECHA        ejecuta un día
+./lab sql [practica|solucion] [espacio]     abre psql en ese datamart
+./lab logs                                  muestra la actividad de Airflow
+./lab down [--imagen]                       borra todo menos tu código
+AYUDA
+    ;;
+esac

@@ -1,0 +1,6 @@
+simulador/
+datos/
+comun.py
+**/transformar.py
+**/cargar.py
+**/alertas.py

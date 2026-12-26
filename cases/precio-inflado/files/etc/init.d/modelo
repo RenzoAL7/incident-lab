@@ -1,0 +1,8 @@
+#!/sbin/openrc-run
+description="API de precios de alquiler"
+command="/usr/bin/python3"
+command_args="/srv/modelo/api.py"
+command_background=true
+pidfile="/run/modelo.pid"
+output_log="/var/log/modelo.log"
+error_log="/var/log/modelo.log"

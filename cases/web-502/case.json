@@ -1,0 +1,22 @@
+{
+  "role": "DevOps",
+  "title": "La tienda responde 502",
+  "level": "Inicial",
+  "minutes": 10,
+  "clock": "2026-03-05 14:12:00",
+  "alert": {
+    "from": "Monitor externo",
+    "text": "tienda.example responde 502 Bad Gateway desde hace unos minutos. El último despliegue de la app terminó sin errores. Reiniciar no lo arregló."
+  },
+  "goal": "La tienda debe responder 200 y seguir haciéndolo después de reiniciar los servicios.",
+  "metric": { "label": "Respuesta de la tienda", "every": 2 },
+  "hints": [
+    "Un 502 lo responde nginx cuando no logra hablar con la app. Su registro dice a qué dirección lo intentó: tail /var/log/nginx/error.log",
+    "Compara esa dirección con los puertos que están escuchando: ss -ltnp. Luego lee /srv/tienda/CHANGELOG.md.",
+    "nginx envía el tráfico a un puerto que la versión nueva ya no usa. Cambia proxy_pass en /etc/nginx/http.d/tienda.conf, valida con nginx -t y recarga con nginx -s reload."
+  ],
+  "explanation": {
+    "cause": "La versión 2.3.0 cambió el puerto de la app de 8000 a 9000, pero la configuración de nginx vive en otro lugar y nadie la actualizó. La app estaba sana, por eso el despliegue terminó bien.",
+    "prevention": "Comprobar la salud a través de nginx, como la ve el cliente, y no solo el proceso. Con esa prueba, el despliegue habría fallado antes de llegar a los usuarios."
+  }
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incident Lab</title>
+<meta name="description" content="Practica incidentes de producción en un servidor Linux real que corre en tu navegador.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="vendor/xterm/xterm.css?v=dev">
+<link rel="stylesheet" href="styles.css?v=dev">
+</head>
+<body>
+
+<div id="inicio">
+  <header class="portada"><div>
+    <p class="marca">Incident Lab</p>
+    <h1>Practica incidentes de producción en un servidor real</h1>
+    <p>Cada caso abre en tu navegador un Linux con algo roto. Investiga en la terminal, arréglalo y comprueba el resultado.</p>
+  </div></header>
+  <main>
+    <h2>Incidentes abiertos</h2>
+    <ul id="casos"></ul>
+  </main>
+  <footer>
+    <p>El servidor corre dentro de esta pestaña y desaparece al cerrarla. No tiene acceso a internet y nada de lo que escribas sale de tu equipo.</p>
+    <p><a href="https://github.com/RenzoAL7/incident-lab">Código en GitHub</a></p>
+  </footer>
+</div>
+
+<div id="lab" hidden>
+  <header id="estado" data-estado="cargando">
+    <a href="#" class="volver">Todos los incidentes</a>
+    <h1 id="titulo"></h1>
+    <div class="medidor">
+      <p><span id="metrica"></span><strong id="valor">…</strong></p>
+      <div id="historia" aria-hidden="true"></div>
+      <p><span>Tiempo</span><strong id="reloj">0:00</strong></p>
+    </div>
+  </header>
+  <main class="mesa">
+    <section class="caso">
+      <blockquote><p id="alerta"></p><footer id="origen"></footer></blockquote>
+      <h2>Qué se espera</h2>
+      <p id="meta"></p>
+      <button id="comprobar" class="principal" disabled>Comprobar arreglo</button>
+      <p id="resultado" role="status"></p>
+      <section id="explicacion" hidden>
+        <h2>Qué pasó</h2><p id="causa"></p>
+        <h2>Cómo evitarlo</h2><p id="prevencion"></p>
+      </section>
+      <h2>Pistas</h2>
+      <ol id="pistas"></ol>
+      <button id="pista">Ver una pista</button>
+      <button id="reiniciar" disabled>Empezar de cero</button>
+    </section>
+    <section class="consola" aria-label="Terminal del servidor prod-01">
+      <div id="terminal"></div>
+      <div id="teclas">
+        <button data-tecla="&#9;">Tab</button><button data-tecla="&#3;">Ctrl C</button><button data-tecla="&#27;">Esc</button><button data-tecla="&#27;[A">Anterior</button><button data-tecla="&#27;[B">Siguiente</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script type="module" src="app.js?v=dev"></script>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "role": "ML Engineer",
+  "title": "El modelo v2 infla los precios",
+  "level": "Intermedio",
+  "minutes": 15,
+  "clock": "2026-03-10 10:30:00",
+  "alert": {
+    "from": "Equipo de Producto",
+    "text": "Desde que se publicó el modelo v2, el precio de alquiler sugerido sale muy por encima del real. En la evaluación del entrenamiento el error era del 5 %."
+  },
+  "goal": "El error en producción debe bajar del 8 %, como en la evaluación, y mantenerse después de reiniciar la API.",
+  "metric": { "label": "Error en los avisos de hoy", "every": 4 },
+  "hints": [
+    "Confirma que el modelo es bueno por sí solo: python3 /srv/modelo/evaluar.py. Si ahí el error es bajo, el problema está en cómo se usa en producción.",
+    "Compara las variables que recibe el modelo en cada lado: /srv/modelo/variables.py se usa al entrenar y /srv/modelo/api.py responde en producción.",
+    "El modelo v2 aprendió con area_techada, pero la API le sigue enviando area_total. Importa variables() desde variables.py en api.py, para que haya una sola definición, y reinicia: rc-service modelo restart."
+  ],
+  "explanation": {
+    "cause": "El modelo v2 se entrenó con el área techada, pero la API tenía su propia copia del cálculo y siguió enviando el área total. El modelo recibía números más grandes que los que aprendió. Se conoce como training-serving skew.",
+    "prevention": "Una sola función de variables para entrenar y para servir. Y antes de publicar, pasar unos avisos por la API y comparar su respuesta con la de la evaluación."
+  }
+}
