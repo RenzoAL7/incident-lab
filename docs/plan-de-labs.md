@@ -34,7 +34,7 @@ Nada se ejecuta en el clúster: el pod solo entrega archivos, con una o con mil 
 
 ```
 cases/web-502/
-  case.json     alerta, meta, pistas y explicación
+  case.json     alerta, resumen para la portada, meta, tres pistas y explicación (`comandos` entre comillas invertidas)
   files/        archivos que se copian al servidor, con su ruta real
   setup.sh      deja el sistema roto y andando
   probe.sh      mide el síntoma: {"ok": false, "value": "502"}
@@ -46,8 +46,9 @@ Al construir la imagen:
 
 1. `machine/foto.mjs` enciende el Linux una vez y guarda la foto base.
 2. `machine/preparar.mjs` aplica cada caso sobre esa base y guarda su propia foto.
-3. `tests/cases.mjs` abre cada foto y exige que la comprobación **falle** al inicio y **pase** con la
-   solución. Si un caso no cumple, la imagen no se publica.
+3. `tests/cases.mjs` abre cada foto y exige que el servidor mida lo que anuncia la portada
+   (`metric.start`), que la comprobación **falle** al inicio y que **pase** con la solución. Si un caso
+   no cumple, la imagen no se publica.
 
 ## Agregar un caso
 

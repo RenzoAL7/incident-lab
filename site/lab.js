@@ -12,27 +12,52 @@ const tema = {
 };
 export const reloj = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 
-/** Abre un caso y devuelve la función que lo cierra. */
-export function abrirLab(caso) {
-  let maquina, inicio, resuelto = false, cerrado = false, vistas = 0;
+const PISTAS = ["Dónde empezar a mirar", "Qué comparar", "La solución"];
+
+/** Pone el texto en el elemento; lo que va entre `comillas invertidas` se muestra como código. */
+function escribir(elemento, texto) {
+  elemento.replaceChildren(...texto.split("`").map((parte, i) => {
+    if (i % 2 === 0) return parte;
+    const codigo = document.createElement("code");
+    codigo.textContent = parte;
+    return codigo;
+  }));
+}
+
+/** Abre un caso y devuelve la función que lo cierra. `siguiente(id)` da el próximo caso sin resolver. */
+export function abrirLab(caso, siguiente) {
+  let maquina, inicio, resuelto = false, cerrado = false;
+  const vistas = new Set();
   const alCerrar = new AbortController();
   const al = (id, hacer) => $(id).addEventListener("click", hacer, { signal: alCerrar.signal });
   const estado = (e) => { $("estado").dataset.estado = e; };
 
   $("titulo").textContent = caso.title;
-  $("alerta").textContent = caso.alert.text;
-  $("origen").textContent = caso.alert.from;
-  $("meta").textContent = caso.goal;
+  const [primera] = caso.alert.text.match(/^.*?\.(?=\s|$)/);
+  const sintoma = document.createElement("strong");
+  sintoma.textContent = primera;
+  $("alerta").replaceChildren(sintoma, caso.alert.text.slice(primera.length));
+  $("origen").textContent = `${caso.alert.from}, ${caso.clock.slice(11, 16)}`;
   $("metrica").textContent = caso.metric.label;
-  $("causa").textContent = caso.explanation.cause;
-  $("prevencion").textContent = caso.explanation.prevention;
+  escribir($("meta"), caso.goal);
+  escribir($("causa"), caso.explanation.cause);
+  escribir($("prevencion"), caso.explanation.prevention);
   $("valor").textContent = "…";
   $("reloj").textContent = "0:00";
   $("resultado").textContent = "";
   $("historia").replaceChildren();
-  $("pistas").replaceChildren();
-  $("pista").hidden = false;
-  $("explicacion").hidden = true;
+  $("pistas").replaceChildren(...caso.hints.map((pista, i) => {
+    const detalle = document.createElement("details");
+    const titulo = document.createElement("summary");
+    const texto = document.createElement("p");
+    titulo.textContent = PISTAS[i];
+    escribir(texto, pista);
+    detalle.append(titulo, texto);
+    detalle.addEventListener("toggle", () => { if (detalle.open) vistas.add(i); });
+    return detalle;
+  }));
+  $("abierto").hidden = false;
+  $("cerrado").hidden = true;
   $("comprobar").disabled = $("reiniciar").disabled = true;
   estado("cargando");
 
@@ -56,7 +81,7 @@ export function abrirLab(caso) {
     const barra = document.createElement("i");
     if (!sonda.ok) barra.className = "mal";
     $("historia").append(barra);
-    if ($("historia").children.length > 27) $("historia").firstChild.remove();
+    if ($("historia").children.length > 24) $("historia").firstChild.remove();
   }
 
   const cronometro = setInterval(() => {
@@ -87,13 +112,6 @@ export function abrirLab(caso) {
     if (matchMedia("(pointer: fine)").matches) terminal.focus();
   })();
 
-  al("pista", () => {
-    const li = document.createElement("li");
-    li.textContent = caso.hints[vistas++];
-    $("pistas").append(li);
-    $("pista").hidden = vistas >= caso.hints.length;
-  });
-
   al("comprobar", async () => {
     $("comprobar").disabled = true;
     $("resultado").className = "";
@@ -101,14 +119,24 @@ export function abrirLab(caso) {
     const { codigo, salida } = await maquina.ejecutar(caso.check);
     if (cerrado) return;
     $("comprobar").disabled = false;
-    $("resultado").className = codigo ? "mal" : "bien";
-    $("resultado").textContent = salida.trim();
-    if (codigo || resuelto) return;
+    if (codigo) {
+      $("resultado").className = "mal";
+      $("resultado").textContent = salida.trim();
+      return;
+    }
     resuelto = true;
     const segundos = Math.round((Date.now() - inicio) / 1000);
-    $("reloj").textContent = reloj(segundos);
-    $("explicacion").hidden = false;
     guardarResuelto(caso.id, segundos);
+    $("reloj").textContent = reloj(segundos);
+    const pistas = ["sin pistas", "con una pista", "con dos pistas", "con la solución a la vista"];
+    $("marca").textContent = `Resuelto en ${reloj(segundos)}, ${vistas.has(2) ? pistas[3] : pistas[vistas.size]}`;
+    $("veredicto").textContent = salida.trim();
+    const otro = siguiente(caso.id);
+    $("siguiente").href = otro ? `#${otro.id}` : "#";
+    $("siguiente").textContent = otro ? `Siguiente: ${otro.title}` : "Ver todos los incidentes";
+    $("abierto").hidden = true;
+    $("cerrado").hidden = false;
+    $("marca").focus();
   });
 
   $("teclas").addEventListener("click", (e) => {

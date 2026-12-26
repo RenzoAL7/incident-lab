@@ -13,25 +13,48 @@
 <body>
 
 <div id="inicio">
-  <header class="portada"><div>
-    <p class="marca">Incident Lab</p>
-    <h1>Practica incidentes de producción en un servidor real</h1>
-    <p>Cada caso abre en tu navegador un Linux con algo roto. Investiga en la terminal, arréglalo y comprueba el resultado.</p>
-  </div></header>
-  <main>
-    <h2>Incidentes abiertos</h2>
+  <header class="portada">
+    <div class="ancho barra">
+      <strong>Incident Lab</strong>
+      <a href="https://github.com/RenzoAL7/incident-lab">Código en GitHub</a>
+    </div>
+    <div class="ancho heroe">
+      <div>
+        <h1>La tienda está caída. Tienes acceso de root.</h1>
+        <p>Practica incidentes de producción en un Linux de verdad que corre en tu navegador. Investiga en la terminal, arréglalo y comprueba si aguanta.</p>
+        <p class="entrar"><a href="#web-502">Entrar al servidor</a> <span>Unos 10 minutos, sin registro</span></p>
+      </div>
+      <div class="ventana" role="img" aria-label="Terminal del servidor prod-01: el servicio tienda está iniciado, pero curl responde 502 Bad Gateway.">
+        <p class="titulo"><span>root@prod-01</span><span>Respuesta de la tienda <b>502</b></span></p>
+        <pre><i>$ ssh root@prod-01
+Conectado a prod-01 (Alpine Linux). Tienes acceso de root.</i>
+
+<b>root@prod-01</b>:<u>~</u># rc-service tienda status
+ * status: started
+<b>root@prod-01</b>:<u>~</u># curl -I localhost
+<em>HTTP/1.1 502 Bad Gateway</em>
+Server: nginx
+Content-Type: text/html
+
+<b>root@prod-01</b>:<u>~</u># <s></s></pre>
+      </div>
+    </div>
+  </header>
+  <main class="ancho">
+    <h2>Elige un incidente</h2>
     <ul id="casos"></ul>
   </main>
-  <footer>
-    <p>El servidor corre dentro de esta pestaña y desaparece al cerrarla. No tiene acceso a internet y nada de lo que escribas sale de tu equipo.</p>
-    <p><a href="https://github.com/RenzoAL7/incident-lab">Código en GitHub</a></p>
+  <footer class="ancho">
+    <p>El servidor corre dentro de la pestaña y desaparece al cerrarla. No tiene acceso a internet y nada de lo que escribas sale de tu equipo.</p>
   </footer>
 </div>
 
 <div id="lab" hidden>
   <header id="estado" data-estado="cargando">
-    <a href="#" class="volver">Todos los incidentes</a>
-    <h1 id="titulo"></h1>
+    <div>
+      <a href="#" class="volver">Todos los incidentes</a>
+      <h1 id="titulo"></h1>
+    </div>
     <div class="medidor">
       <p><span id="metrica"></span><strong id="valor">…</strong></p>
       <div id="historia" aria-hidden="true"></div>
@@ -39,20 +62,31 @@
     </div>
   </header>
   <main class="mesa">
-    <section class="caso">
-      <blockquote><p id="alerta"></p><footer id="origen"></footer></blockquote>
-      <h2>Qué se espera</h2>
-      <p id="meta"></p>
-      <button id="comprobar" class="principal" disabled>Comprobar arreglo</button>
-      <p id="resultado" role="status"></p>
-      <section id="explicacion" hidden>
+    <section class="caso" id="abierto">
+      <div class="lectura">
+        <blockquote><p id="alerta"></p><footer id="origen"></footer></blockquote>
+        <h2>Termina cuando</h2>
+        <p id="meta"></p>
+        <h2>Pistas</h2>
+        <div id="pistas"></div>
+      </div>
+      <div class="acciones">
+        <p id="resultado" role="status"></p>
+        <button id="comprobar" class="principal" disabled>Comprobar arreglo</button>
+        <button id="reiniciar" disabled>Empezar de cero</button>
+      </div>
+    </section>
+    <section class="caso" id="cerrado" hidden>
+      <div class="lectura">
+        <h2 id="marca" tabindex="-1"></h2>
+        <p id="veredicto"></p>
         <h2>Qué pasó</h2><p id="causa"></p>
         <h2>Cómo evitarlo</h2><p id="prevencion"></p>
-      </section>
-      <h2>Pistas</h2>
-      <ol id="pistas"></ol>
-      <button id="pista">Ver una pista</button>
-      <button id="reiniciar" disabled>Empezar de cero</button>
+      </div>
+      <div class="acciones">
+        <a id="siguiente" class="principal"></a>
+        <button id="repetir">Repetir</button>
+      </div>
     </section>
     <section class="consola" aria-label="Terminal del servidor prod-01">
       <div id="terminal"></div>

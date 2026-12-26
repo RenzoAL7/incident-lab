@@ -13,6 +13,7 @@ const [m, restaurar] = await cronometro(() => Maquina.restaurar(`${carpeta}/esta
 await m.pedir({ tipo: "sonda", script: caso.probe, cada: 1 });
 await m.hasta(() => m.sondas.length, 40, "la sonda no respondió");
 exigir(!m.sondas[0].ok, "la sonda dice que está sano antes de arreglarlo");
+exigir(m.sondas[0].value === caso.metric.start, `la portada anuncia ${caso.metric.start}, pero el servidor mide ${m.sondas[0].value}`);
 
 const antes = await m.ejecutar(caso.check);
 exigir(antes.codigo !== 0, "la comprobación pasa sin arreglar nada");
